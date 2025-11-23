@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import * as dotenv from "dotenv";
+import { getDailyWord, isValidWord, compareWords, GuessResponse } from "./dailyWord";
 
 dotenv.config({ path: "../.env" });
 
@@ -22,10 +23,11 @@ const app = express();
 const port: number = 3001;
 
 app.use(express.json());
+app.use(express.static("public"))
 
 app.use((_: Request, res: Response, next: NextFunction) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Content-Type");
   next();
 });
 
@@ -61,6 +63,33 @@ app.post("/api/token", async (req: Request<{}, TokenResponse | ErrorResponse, To
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errorMessage });
   }
+});
+
+app.post("/api/guess", (req, res) => {
+  const { word } = req.body;
+  if (!word || typeof word !== "string" || word.length !== 5)
+    return res.status(400).json({
+      error: "Invalid word format. Must be exactly 5 letters."
+    });
+
+  if (!isValidWord(word))
+    return res.status(200).json("Word not found in dictionary.");
+
+  const dailyWord = getDailyWord();
+  const result = compareWords(word, dailyWord);
+  const isCorrect = word === dailyWord;
+  const response: GuessResponse = {
+    result,
+    isCorrect
+  };
+
+  if (isCorrect)
+    response.dailyWord = dailyWord;
+  res.status(200).json(response);
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 app.listen(port, () => {

@@ -3,15 +3,11 @@
   "version": "0.0.1",
   "description": "",
   "main": "main.ts",
-  "type": "commonjs",
   "scripts": {
-    "dev": "ts-node main.ts",
+    "dev": "ts-node src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "dotenv": "^17.0.0",
     "express": "^5.1.0"

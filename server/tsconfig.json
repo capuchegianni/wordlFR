@@ -16,9 +16,6 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["main.ts"],
-  "exclude": ["node_modules", "dist"],
-  "ts-node": {
-    "esm": false
-  }
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }
