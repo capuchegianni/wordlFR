@@ -5,7 +5,7 @@
 
   color-scheme: light dark;
   color: rgba(0, 0, 0, 1);
-  background-color: #fffedd;
+  background-color: #ffffff;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -21,7 +21,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   color: #000;
 }
@@ -31,7 +30,6 @@ body {
   height: 100vh;
 }
 
-/* App Container */
 .app-container {
   min-height: 100vh;
   display: flex;
@@ -47,7 +45,6 @@ body {
   gap: 1.5rem;
 }
 
-/* Loading Spinner */
 .spinner {
   width: 4rem;
   height: 4rem;
@@ -63,12 +60,10 @@ body {
   100% { transform: rotate(360deg); }
 }
 
-/* Text Styles */
 .title {
   font-size: 2.5rem;
   font-weight: bold;
   color: #000;
-  margin-bottom: 1rem;
 }
 
 .subtitle {
@@ -82,7 +77,6 @@ body {
   font-size: 0.875rem;
 }
 
-/* Error Styles */
 .error-icon {
   font-size: 1.25rem;
   font-weight: 600;
@@ -93,23 +87,6 @@ body {
 .error-text {
   color: #646464;
   margin-bottom: 1.5rem;
-}
-
-/* Button */
-.btn {
-  background-color: #ef4444;
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.btn:hover {
-  background-color: #dc2626;
 }
 
 .game-container {
@@ -132,4 +109,128 @@ body {
 
 .start-btn:hover {
   background-color: #374151;
+}
+
+.wordle-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.guess-row {
+  --cell-size: min(clamp(56px, 12vw, 92px), calc((100vh - 180px) / 6));
+  display: grid;
+  grid-template-columns: repeat(5, var(--cell-size));
+  gap: clamp(6px, 1.5vw, 12px);
+}
+
+.letter-box {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d1d5db;
+  font-weight: 700;
+  font-size: clamp(14px, calc(var(--cell-size) * 0.52), 48px);
+  line-height: 1;
+  background-color: #fff;
+  color: #111827;
+  text-transform: uppercase;
+}
+
+.letter-box.empty {
+  background-color: transparent;
+  border-style: dashed;
+  color: #9ca3af;
+}
+
+.letter-box.right {
+  background-color: #16a34a;
+  color: #fff;
+  border-color: #16a34a;
+}
+
+.letter-box.partial {
+  background-color: #f59e0b;
+  color: #fff;
+  border-color: #f59e0b;
+}
+
+.letter-box.wrong {
+  background-color: #6b7280;
+  color: #fff;
+  border-color: #6b7280;
+}
+
+.guess-row.current .letter-box {
+  border-color: #111827;
+}
+
+.compact-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.compact-view img {
+  display: block;
+  width: min(80vmin, 260px);
+  height: min(80vmin, 260px);
+  object-fit: contain;
+}
+
+.letter-box.reveal {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  animation: tileReveal 240ms ease forwards;
+}
+
+@keyframes tileReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.guess-row.shake {
+  animation: shakeRow 700ms cubic-bezier(.36,.07,.19,.97);
+}
+
+@keyframes shakeRow {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+.no-scrollbar,
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar *::-webkit-scrollbar,
+html *::-webkit-scrollbar,
+body *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.disable-selection {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 }

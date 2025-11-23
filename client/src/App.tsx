@@ -1,15 +1,25 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { DiscordSDK } from "@discord/embedded-app-sdk";
+import GameComponent from "./Game";
 
 interface AuthResponse {
   access_token: string;
 }
 
-const App: React.FC = () => {
+const App = () => {
   const [, setDiscord] = useState<DiscordSDK | null>(null);
   const [isReady, setIsReady] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
+  const [compact, setCompact] = useState(false);
   const initializingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const check = () => setCompact(window.innerWidth < 350 || window.innerHeight < 350);
+
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   useEffect(() => {
     if (initializingRef.current) return;
@@ -49,6 +59,10 @@ const App: React.FC = () => {
           throw new Error("Authentication failed");
         }
 
+        discordSDK.commands.setConfig({
+          use_interactive_pip: false
+        });
+
         setDiscord(discordSDK);
         setIsReady(true);
       } catch (err) {
@@ -61,17 +75,28 @@ const App: React.FC = () => {
     initDiscord();
   }, []);
 
+  const [view, setView] = useState<"home"|"game">("home");
+
   if (error) {
     return (
       <div className="app-container">
         <div className="content-center">
-          <div className="error-icon">
+          <div className="error-icon disable-selection">
             ⚠️ Une erreur est survenue :(
           </div>
-          <p className="error-text">
+          <p className="error-text disable-selection">
             Merci de redémarrer le jeu.
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (compact) {
+    return (
+      <div className="wordle-game compact-view" style={{ "textAlign": "center" }}>
+          <h1 className="title disable-selection">WordlFR 🇫🇷</h1>
+          <img src="wordle.png" />
       </div>
     );
   }
@@ -81,8 +106,19 @@ const App: React.FC = () => {
       <div className="app-container">
         <div className="content-center">
           <div className="spinner"></div>
-          <div className="subtitle">
-            Chargement du mot du jour...
+          <div className="subtitle disable-selection">Chargement du mot du jour...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "home") {
+    return (
+      <div className="app-container">
+        <div className="game-container">
+          <h1 className="title disable-selection">WordlFR 🇫🇷</h1>
+          <div style={{display: "flex", gap: 12}}>
+            <button className="start-btn disable-selection" onClick={() => setView("game")}>Démarrer le jeu</button>
           </div>
         </div>
       </div>
@@ -91,11 +127,13 @@ const App: React.FC = () => {
 
   return (
     <div className="app-container">
-      <div className="game-container">
-        <h1 className="title">WordlFR 🇫🇷</h1>
-        <button className="start-btn">
-          Démarrer le jeu
-        </button>
+      <div style={{ width: "100%" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", marginBottom: 10 }}>
+          <h1 className="title disable-selection">WordlFR 🇫🇷</h1>
+          <div />
+        </div>
+
+        <GameComponent />
       </div>
     </div>
   );
